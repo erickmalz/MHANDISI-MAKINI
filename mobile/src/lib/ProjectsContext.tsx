@@ -16,6 +16,8 @@ interface ProjectsState {
   /** Applies an edit to a project and saves it. */
   updateProject: (id: string, edit: (p: Project) => Project) => Promise<boolean>;
   deleteProject: (id: string) => Promise<boolean>;
+  /** Saves several projects at once (used by restore). Resolves false if any failed. */
+  putMany: (projects: Project[]) => Promise<boolean>;
 }
 
 const Ctx = createContext<ProjectsState | null>(null);
@@ -83,6 +85,23 @@ export function ProjectsProvider({ children }: { children: ReactNode }) {
     }
   }, []);
 
+  const putMany = useCallback(async (list: Project[]) => {
+    const prev = ref.current;
+    const byId = new Map(prev.map((p) => [p.id, p]));
+    for (const p of list) byId.set(p.id, p);
+    commit([...byId.values()]);
+    let ok = true;
+    for (const p of list) {
+      try {
+        await saveProject(p);
+      } catch {
+        ok = false;
+      }
+    }
+    if (!ok) setSaveError('Some projects were not saved on this phone. Check free space and try again.');
+    return ok;
+  }, []);
+
   const value = useMemo<ProjectsState>(
     () => ({
       loading,
@@ -94,8 +113,9 @@ export function ProjectsProvider({ children }: { children: ReactNode }) {
       putProject,
       updateProject,
       deleteProject,
+      putMany,
     }),
-    [loading, projects, unreadable, saveError, putProject, updateProject, deleteProject],
+    [loading, projects, unreadable, saveError, putProject, updateProject, deleteProject, putMany],
   );
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;

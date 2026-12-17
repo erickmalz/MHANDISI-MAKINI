@@ -5,6 +5,7 @@ import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { ActivityIndicator, View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { DailyBackup } from '@/components/DailyBackup';
 import { ProjectsProvider } from '@/lib/ProjectsContext';
 import { colors, fonts } from '@/theme';
 
@@ -29,6 +30,7 @@ export default function RootLayout() {
   return (
     <SafeAreaProvider>
       <ProjectsProvider>
+        <DailyBackup />
         <StatusBar style="light" />
         <Stack
           screenOptions={{
@@ -42,6 +44,7 @@ export default function RootLayout() {
         >
           <Stack.Screen name="index" options={{ title: 'Projects' }} />
           <Stack.Screen name="project-form" options={{ presentation: 'modal', title: 'Project' }} />
+          <Stack.Screen name="backup" options={{ title: 'Backup' }} />
           <Stack.Screen name="project/[id]/index" options={{ title: '' }} />
           <Stack.Screen name="project/[id]/stage-form" options={{ presentation: 'modal', title: 'Stage' }} />
           <Stack.Screen name="project/[id]/stage/[stageId]/index" options={{ title: '' }} />

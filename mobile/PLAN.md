@@ -62,13 +62,13 @@ next session can pick up from here.
 - [x] Tests for export and import
 
 ### Part 4 — Backup
-- [ ] Back up all projects to one file on the phone, on demand and daily
-- [ ] Restore from a backup file
-- [ ] Optional: save the backup to Google Drive through the share sheet
+- [x] Back up all projects to one file on the phone, on demand and daily
+- [x] Restore from a backup file
+- [x] Optional: save the backup to Google Drive through the share sheet
 
 ### Part 5 — Try it on a phone
-- [ ] Run on your phone with the Expo Go app
-- [ ] Build an Android install file (APK) with EAS
+- [ ] Run on your phone with the Expo Go app (steps in PHONE.md)
+- [ ] Build an Android install file (APK) with EAS (settings ready in eas.json; steps in PHONE.md)
 - [ ] Your feedback round
 
 ## Progress notes
@@ -77,7 +77,12 @@ next session can pick up from here.
   records, the totals, overspend warning, sharing a file, deleting and importing it back, replacing
   an existing copy, and rejecting a wrong file. Not yet checked on a real phone: saving files to the
   phone's storage and the share sheet (these use phone-only code). Do that first in Part 5.
-- Next: Part 4 (backup).
+- 17 Dec 2026: Part 4 built. A backup of all projects is saved on the phone the first time the app
+  is used each day (phones don't let a simple app wake itself at midnight), the last 7 are kept,
+  plus "Back up now", sharing a backup to Google Drive, and restoring from a backup on the phone or
+  a file. Restoring brings back the projects in the backup and never deletes others. Checked in the
+  web preview; phone file storage still to be checked on a real phone.
+- Next: Part 5. Follow PHONE.md on the Windows computer.
 
 ## How to run it
 

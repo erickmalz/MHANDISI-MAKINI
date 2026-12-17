@@ -1,11 +1,11 @@
 import { router, Stack } from 'expo-router';
-import { ChevronRight, FileDown, Plus } from 'lucide-react-native';
+import { ChevronRight, DatabaseBackup, FileDown, Plus } from 'lucide-react-native';
 import { useMemo, useState } from 'react';
 import { FlatList, Image, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { notify } from '@/components/confirm';
 import { SummaryLine } from '@/components/SummaryPanel';
-import { Banner, Button, Card, EmptyState } from '@/components/ui';
+import { Banner, Button, Card, EmptyState, IconButton } from '@/components/ui';
 import { formatDate, formatTzs } from '@/lib/format';
 import { importProjectFromFile } from '@/lib/share';
 import { projectSummary } from '@/lib/model';
@@ -54,6 +54,9 @@ export default function ProjectsScreen() {
               resizeMode="contain"
               accessibilityLabel="Mhandisi Makini"
             />
+          ),
+          headerRight: () => (
+            <IconButton icon={DatabaseBackup} color={colors.white} label="Backup" onPress={() => router.push('/backup')} />
           ),
         }}
       />
