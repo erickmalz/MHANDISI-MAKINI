@@ -1,5 +1,5 @@
 import { router, Stack, useLocalSearchParams } from 'expo-router';
-import { ArrowDown, ArrowUp, ChevronRight, Pencil, Plus, Share2, Trash2 } from 'lucide-react-native';
+import { ArrowDown, ArrowUp, ChevronRight, HardHat, Pencil, Plus, Share2, Trash2 } from 'lucide-react-native';
 import { useState } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -8,7 +8,7 @@ import { SummaryLine, SummaryPanel } from '@/components/SummaryPanel';
 import { Banner, Button, Card, EmptyState, IconButton } from '@/components/ui';
 import { moveStage } from '@/lib/edits';
 import { formatTzs } from '@/lib/format';
-import { projectSummary, stageSummary } from '@/lib/model';
+import { projectCommitments, projectSummary, stageCommitments, stageSummary } from '@/lib/model';
 import { useProjects } from '@/lib/ProjectsContext';
 import { exportProject } from '@/lib/share';
 import { colors, space, type } from '@/theme';
@@ -30,6 +30,7 @@ export default function ProjectScreen() {
   }
 
   const summary = projectSummary(project);
+  const commitments = projectCommitments(project);
 
   async function onShare() {
     if (!project) return;
@@ -71,7 +72,23 @@ export default function ProjectScreen() {
         {project.client || project.location ? (
           <Text style={type.small}>{[project.client, project.location].filter(Boolean).join(' · ')}</Text>
         ) : null}
-        <SummaryPanel summary={summary} />
+        <SummaryPanel summary={summary} commitments={commitments} />
+        {commitments.agreed > 0 ? (
+          <Card
+            accessibilityLabel="Open subcontractors"
+            onPress={() => router.push({ pathname: '/project/[id]/subcontractors', params: { id: project.id } })}
+            style={styles.linkCard}
+          >
+            <HardHat size={22} color={colors.text} />
+            <View style={{ flex: 1, gap: 2 }}>
+              <Text style={type.label}>Subcontractors</Text>
+              <Text style={type.caption}>
+                Agreed {formatTzs(commitments.agreed)} · Paid {formatTzs(commitments.paid)}
+              </Text>
+            </View>
+            <ChevronRight size={22} color={colors.textMuted} />
+          </Card>
+        ) : null}
 
         <View style={styles.sectionHead}>
           <Text style={type.h2}>Stages</Text>
@@ -103,6 +120,7 @@ export default function ProjectScreen() {
                     <Text style={type.caption}>
                       {stage.entries.length} record{stage.entries.length === 1 ? '' : 's'}
                       {stage.budget !== undefined ? ` · Budget ${formatTzs(stage.budget)}` : ''}
+                      {stage.agreements.length > 0 ? ` · Owed ${formatTzs(stageCommitments(stage).owed)}` : ''}
                     </Text>
                   </View>
                   <View style={{ flexDirection: 'row' }}>
@@ -154,6 +172,7 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
   },
   secondaryActions: { gap: space[2], marginTop: space[4] },
+  linkCard: { flexDirection: 'row', alignItems: 'center', gap: space[3] },
   footer: {
     position: 'absolute',
     left: 0,

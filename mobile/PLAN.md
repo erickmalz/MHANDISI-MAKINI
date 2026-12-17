@@ -81,6 +81,8 @@ How it works:
 - Paying a subcontractor is a normal **money out** record that you link to their agreement
   ("Record payment" on the agreement fills this in). So a payment is entered once: it counts
   in the stage's spent money and in that agreement's paid amount.
+- **Extra work** agreed later is recorded on the agreement as its own amount, date and note,
+  and added to the agreed total (agreed = original price + extras). No retention.
 - Each agreement shows **agreed, paid and balance** (balance = agreed − paid), with a warning
   if paid goes above agreed.
 - The stage and project summaries add **owed to subcontractors** (the sum of all balances) and
@@ -92,25 +94,26 @@ How it works:
 Data model changes (old project files still open; they just have no agreements):
 ```
 Stage     { ..., agreements: Agreement[] }
-Agreement { id, subcontractor, phone?, work, amount, date, note }
+Agreement { id, subcontractor, phone?, work, amount, date, note, extras: Extra[] }
+Extra     { id, amount, date, note }
 Entry     { ..., agreementId? }   // only on "out" entries
 ```
 
 Rules:
-- Changing the agreed amount (extra work agreed later) edits the agreement and is noted in its note.
 - Deleting an agreement that has payments asks first; the payments stay as plain money out.
 - Moving a payment to another agreement, or unlinking it, is done by editing the payment.
 
 Steps:
-- [ ] Model: agreements on stages, `agreementId` on entries, agreement / stage / project
+- [x] Model: agreements on stages, `agreementId` on entries, agreement / stage / project
       "owed" maths, file format version bump with old files still importing; tests
-- [ ] Stage screen: Subcontractors section with each agreement's agreed / paid / balance;
+- [x] Stage screen: Subcontractors section with each agreement's agreed / paid / balance;
       add, edit and delete an agreement
-- [ ] Agreement screen: its payments, balance, and "Record payment"
-- [ ] Money out form: optional "Pay against agreement" picker
-- [ ] Summaries: "Owed to subcontractors" and "Left after what's owed" on stage and project
-- [ ] Project Subcontractors list grouped by person
-- [ ] Check in the phone-sized web preview, then on the phone
+- [x] Agreement screen: its payments, balance, and "Record payment"
+- [x] Money out form: optional "Pay against agreement" picker
+- [x] Summaries: "Owed to subcontractors" and "Left after what's owed" on stage and project
+- [x] Project Subcontractors list grouped by person
+- [x] Check in the phone-sized web preview
+- [ ] Check on the phone
 
 ## Progress notes
 
@@ -123,8 +126,11 @@ Steps:
   plus "Back up now", sharing a backup to Google Drive, and restoring from a backup on the phone or
   a file. Restoring brings back the projects in the backup and never deletes others. Checked in the
   web preview; phone file storage still to be checked on a real phone.
-- 17 Dec 2026: Part 6 (subcontractor agreements) planned.
-- Next: Part 5 (try it on the phone) and Part 6 can go in either order.
+- 17 Dec 2026: Part 6 built: subcontractor agreements with extra work, payments linked to agreements,
+  "owed to subcontractors" and "left after paying them" on stage and project, and a Subcontractors
+  list by person. Project and backup files moved to version 2 (version 1 files still open). Checked in
+  the phone-sized web preview with a sample project; totals matched by hand.
+- Next: Part 5 — try it all on the phone (PHONE.md).
 
 ## How to run it
 

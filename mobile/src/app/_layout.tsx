@@ -49,6 +49,10 @@ export default function RootLayout() {
           <Stack.Screen name="project/[id]/stage-form" options={{ presentation: 'modal', title: 'Stage' }} />
           <Stack.Screen name="project/[id]/stage/[stageId]/index" options={{ title: '' }} />
           <Stack.Screen name="project/[id]/stage/[stageId]/entry" options={{ presentation: 'modal', title: 'Entry' }} />
+          <Stack.Screen name="project/[id]/stage/[stageId]/agreement-form" options={{ presentation: 'modal', title: 'Agreement' }} />
+          <Stack.Screen name="project/[id]/stage/[stageId]/agreement/[agreementId]" options={{ title: '' }} />
+          <Stack.Screen name="project/[id]/stage/[stageId]/extra" options={{ presentation: 'modal', title: 'Extra work' }} />
+          <Stack.Screen name="project/[id]/subcontractors" options={{ title: 'Subcontractors' }} />
         </Stack>
       </ProjectsProvider>
     </SafeAreaProvider>

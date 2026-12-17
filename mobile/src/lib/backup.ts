@@ -5,7 +5,8 @@ import { todayIso } from './model';
 import { ProjectFileError, validateProject } from './projectFile';
 
 export const BACKUP_FORMAT = 'mhandisi-makini/backup';
-export const BACKUP_VERSION = 1;
+/** 2 added subcontractor agreements; version 1 backups still restore. */
+export const BACKUP_VERSION = 2;
 /** How many daily backups to keep on the phone. */
 export const KEEP_BACKUPS = 7;
 

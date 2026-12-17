@@ -6,13 +6,19 @@ import { confirmDestructive } from '@/components/confirm';
 import { Button, TextField } from '@/components/ui';
 import { addEntry, deleteEntry, editEntry } from '@/lib/edits';
 import { formatDate, formatTzs, isValidIsoDate, parseAmount } from '@/lib/format';
-import { todayIso, type EntryKind } from '@/lib/model';
+import { agreementSummary, todayIso, type EntryKind } from '@/lib/model';
 import { useProjects } from '@/lib/ProjectsContext';
 import { colors, radius, space, touchTarget, type } from '@/theme';
 
 /** Record money in or out, or edit a record when opened with ?entryId=. */
 export default function EntryScreen() {
-  const params = useLocalSearchParams<{ id: string; stageId: string; kind?: EntryKind; entryId?: string }>();
+  const params = useLocalSearchParams<{
+    id: string;
+    stageId: string;
+    kind?: EntryKind;
+    entryId?: string;
+    agreementId?: string;
+  }>();
   const { getProject, updateProject } = useProjects();
   const stage = getProject(params.id)?.stages.find((s) => s.id === params.stageId);
   const existing = params.entryId ? stage?.entries.find((e) => e.id === params.entryId) : undefined;
@@ -21,6 +27,7 @@ export default function EntryScreen() {
   const [amount, setAmount] = useState(existing ? String(existing.amount) : '');
   const [date, setDate] = useState(existing?.date ?? todayIso());
   const [note, setNote] = useState(existing?.note ?? '');
+  const [agreementId, setAgreementId] = useState<string | undefined>(existing?.agreementId ?? params.agreementId);
   const [amountError, setAmountError] = useState<string | null>(null);
   const [dateError, setDateError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
@@ -39,7 +46,7 @@ export default function EntryScreen() {
     }
     if (bad || parsed === null) return;
     setSaving(true);
-    const fields = { kind, amount: parsed, date, note };
+    const fields = { kind, amount: parsed, date, note, agreementId: kind === 'out' ? agreementId : undefined };
     const ok = await updateProject(params.id, (p) =>
       existing ? editEntry(p, params.stageId, existing.id, fields) : addEntry(p, params.stageId, fields),
     );
@@ -53,7 +60,15 @@ export default function EntryScreen() {
     if (ok && (await updateProject(params.id, (p) => deleteEntry(p, params.stageId, existing.id)))) router.back();
   }
 
-  const title = existing ? 'Edit record' : kind === 'in' ? 'Money received' : 'Money spent';
+  const linked = stage?.agreements.find((a) => a.id === agreementId);
+  const title = existing
+    ? 'Edit record'
+    : kind === 'in'
+      ? 'Money received'
+      : linked
+        ? `Pay ${linked.subcontractor}`
+        : 'Money spent';
+  const agreements = stage?.agreements ?? [];
 
   return (
     <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
@@ -108,9 +123,42 @@ export default function EntryScreen() {
           hint={isValidIsoDate(date) ? formatDate(date) : 'Year-month-day'}
           autoCapitalize="none"
         />
+        {kind === 'out' && agreements.length > 0 ? (
+          <View style={{ gap: space[2] }}>
+            <Text style={type.label}>Pay against an agreement (optional)</Text>
+            <View style={styles.choices} accessibilityRole="radiogroup">
+              {[undefined, ...agreements].map((a) => {
+                const active = (a?.id ?? undefined) === agreementId;
+                const s = a && stage ? agreementSummary(stage, a) : undefined;
+                return (
+                  <Pressable
+                    key={a?.id ?? 'none'}
+                    accessibilityRole="radio"
+                    accessibilityState={{ selected: active }}
+                    onPress={() => setAgreementId(a?.id)}
+                    style={[styles.choice, active && styles.choiceActive]}
+                  >
+                    <View style={[styles.radio, active && styles.radioActive]} />
+                    <View style={{ flex: 1, gap: 2 }}>
+                      <Text style={type.label}>{a ? a.subcontractor : 'Not a subcontractor payment'}</Text>
+                      {a && s ? (
+                        <Text style={type.caption}>
+                          {a.work} · Balance {formatTzs(s.balance)}
+                        </Text>
+                      ) : (
+                        <Text style={type.caption}>e.g. materials or transport</Text>
+                      )}
+                    </View>
+                  </Pressable>
+                );
+              })}
+            </View>
+          </View>
+        ) : null}
+
         <TextField
           label="Note (optional)"
-          placeholder={kind === 'in' ? 'e.g. Client deposit' : 'e.g. 50 bags of cement'}
+          placeholder={kind === 'in' ? 'e.g. Client deposit' : linked ? 'e.g. Second payment' : 'e.g. 50 bags of cement'}
           value={note}
           onChangeText={setNote}
           multiline
@@ -143,4 +191,19 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   segmentActive: { backgroundColor: colors.charcoal900 },
+  choices: { gap: space[2] },
+  choice: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space[3],
+    minHeight: touchTarget,
+    padding: space[3],
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderRadius: radius.md,
+    backgroundColor: colors.white,
+  },
+  choiceActive: { borderColor: colors.charcoal900, borderWidth: 2 },
+  radio: { width: 20, height: 20, borderRadius: 10, borderWidth: 2, borderColor: colors.textSubtle },
+  radioActive: { borderColor: colors.charcoal900, borderWidth: 6 },
 });

@@ -1,21 +1,22 @@
 // The shareable project file: one JSON document per project.
 // Kept free of Expo imports so it can be tested in plain Node.
 
-import type { Entry, Project, Stage } from './model';
+import type { Agreement, Entry, Extra, Project, Stage } from './model';
 
 export const FILE_EXTENSION = 'mmproject';
 export const FILE_FORMAT = 'mhandisi-makini/project';
-export const FILE_VERSION = 1;
+/** 2 added subcontractor agreements. Version 1 files still open; their stages just have none. */
+export const FILE_VERSION = 2;
 
-interface ProjectFileV1 {
+interface ProjectFile {
   format: typeof FILE_FORMAT;
-  version: 1;
+  version: typeof FILE_VERSION;
   exportedAt: string;
   project: Project;
 }
 
 export function serializeProject(project: Project, now = new Date()): string {
-  const doc: ProjectFileV1 = {
+  const doc: ProjectFile = {
     format: FILE_FORMAT,
     version: FILE_VERSION,
     exportedAt: now.toISOString(),
@@ -42,13 +43,42 @@ const wholeAmount = (v: unknown, what: string): number => {
 function readEntry(v: unknown): Entry {
   if (!isObj(v)) throw new ProjectFileError('An entry is damaged.');
   if (v.kind !== 'in' && v.kind !== 'out') throw new ProjectFileError('An entry has no direction.');
-  return {
+  const entry: Entry = {
     id: str(v.id, 'entry ID'),
     kind: v.kind,
     amount: wholeAmount(v.amount, 'An entry'),
     date: str(v.date, 'entry date'),
     note: typeof v.note === 'string' ? v.note : '',
   };
+  const agreementId = optStr(v.agreementId);
+  if (entry.kind === 'out' && agreementId) entry.agreementId = agreementId;
+  return entry;
+}
+
+function readExtra(v: unknown): Extra {
+  if (!isObj(v)) throw new ProjectFileError('An extra on an agreement is damaged.');
+  return {
+    id: str(v.id, 'extra ID'),
+    amount: wholeAmount(v.amount, 'An extra'),
+    date: str(v.date, 'extra date'),
+    note: typeof v.note === 'string' ? v.note : '',
+  };
+}
+
+function readAgreement(v: unknown): Agreement {
+  if (!isObj(v)) throw new ProjectFileError('A subcontractor agreement is damaged.');
+  const a: Agreement = {
+    id: str(v.id, 'agreement ID'),
+    subcontractor: str(v.subcontractor, 'subcontractor name'),
+    work: typeof v.work === 'string' ? v.work : '',
+    amount: wholeAmount(v.amount, 'An agreement'),
+    date: str(v.date, 'agreement date'),
+    note: typeof v.note === 'string' ? v.note : '',
+    extras: Array.isArray(v.extras) ? v.extras.map(readExtra) : [],
+  };
+  const phone = optStr(v.phone);
+  if (phone) a.phone = phone;
+  return a;
 }
 
 function readStage(v: unknown): Stage {
@@ -58,7 +88,11 @@ function readStage(v: unknown): Stage {
     id: str(v.id, 'stage ID'),
     name: str(v.name, 'stage name'),
     entries: v.entries.map(readEntry),
+    agreements: Array.isArray(v.agreements) ? v.agreements.map(readAgreement) : [],
   };
+  // A payment can only point at an agreement on the same stage.
+  const ids = new Set(stage.agreements.map((a) => a.id));
+  for (const e of stage.entries) if (e.agreementId && !ids.has(e.agreementId)) delete e.agreementId;
   if (v.budget !== undefined && v.budget !== null) stage.budget = wholeAmount(v.budget, 'A stage budget');
   return stage;
 }

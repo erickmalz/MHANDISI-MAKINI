@@ -1,11 +1,22 @@
 import { StyleSheet, Text, View } from 'react-native';
 import { formatTzs } from '@/lib/format';
-import type { Summary } from '@/lib/model';
+import type { Commitments, Summary } from '@/lib/model';
 import { colors, fonts, radius, space, type } from '@/theme';
 
-/** The one clear money summary: received, spent and what's left. Charcoal panel for trust. */
-export function SummaryPanel({ summary, budget }: { summary: Summary; budget?: number }) {
+/** The one clear money summary: received, spent and what's left. Charcoal panel for trust.
+ *  With `commitments`, it also shows what's still owed to subcontractors. */
+export function SummaryPanel({
+  summary,
+  budget,
+  commitments,
+}: {
+  summary: Summary;
+  budget?: number;
+  commitments?: Commitments;
+}) {
   const negative = summary.left < 0;
+  const showOwed = commitments !== undefined && commitments.agreed > 0;
+  const afterOwed = summary.left - (commitments?.owed ?? 0);
   return (
     <View style={styles.panel} accessible accessibilityLabel={`Received ${formatTzs(summary.received)}, spent ${formatTzs(summary.spent)}, left ${formatTzs(summary.left)}`}>
       <Text style={styles.leftLabel}>Left to spend</Text>
@@ -31,6 +42,27 @@ export function SummaryPanel({ summary, budget }: { summary: Summary; budget?: n
         <Text style={styles.budget}>
           Budget {formatTzs(budget)} · {budget > 0 ? `${Math.round((summary.spent / budget) * 100)}% spent` : 'no amount set'}
         </Text>
+      ) : null}
+      {showOwed && commitments ? (
+        <View style={styles.owed}>
+          <View style={styles.row}>
+            <View style={styles.cell}>
+              <Text style={styles.cellLabel}>Owed to subcontractors</Text>
+              <Text style={styles.cellValue}>{formatTzs(commitments.owed)}</Text>
+            </View>
+            <View style={styles.divider} />
+            <View style={styles.cell}>
+              <Text style={styles.cellLabel}>Left after paying them</Text>
+              <Text style={[styles.cellValue, afterOwed < 0 && { color: '#FF9C9C' }]}>{formatTzs(afterOwed)}</Text>
+            </View>
+          </View>
+          {afterOwed < 0 && !negative ? (
+            <View style={styles.chip}>
+              <View style={styles.chipDot} />
+              <Text style={[type.caption, { color: colors.text }]}>{`Short by ${formatTzs(-afterOwed)} to pay what's agreed`}</Text>
+            </View>
+          ) : null}
+        </View>
       ) : null}
     </View>
   );
@@ -78,6 +110,7 @@ const styles = StyleSheet.create({
     paddingVertical: space[1],
   },
   chipDot: { width: 10, height: 10, borderRadius: 5, backgroundColor: colors.error },
+  owed: { borderTopWidth: 1, borderTopColor: colors.charcoal800, marginTop: space[2], paddingTop: space[1], gap: space[2] },
   budget: { fontFamily: fonts.bodyMedium, fontSize: 13, lineHeight: 18, color: 'rgba(255,255,255,0.8)', marginTop: space[1] },
   strong: { fontFamily: fonts.label, color: colors.text },
 });
