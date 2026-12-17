@@ -1,0 +1,39 @@
+{
+  "expo": {
+    "name": "Mhandisi Makini",
+    "slug": "mhandisi-makini",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/brand/logo-app-tile.png",
+    "userInterfaceStyle": "light",
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "tz.mhandisimakini.app"
+    },
+    "android": {
+      "adaptiveIcon": {
+        "backgroundColor": "#252A2D",
+        "foregroundImage": "./assets/brand/logo-app-tile.png"
+      },
+      "predictiveBackGestureEnabled": false,
+      "package": "tz.mhandisimakini.app"
+    },
+    "web": {
+      "favicon": "./assets/brand/logo-app-tile.png"
+    },
+    "plugins": [
+      "expo-router",
+      "expo-sharing",
+      "expo-font"
+    ],
+    "scheme": "mhandisimakini",
+    "splash": {
+      "image": "./assets/brand/logo-app-tile.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#252A2D"
+    },
+    "experiments": {
+      "typedRoutes": true
+    }
+  }
+}

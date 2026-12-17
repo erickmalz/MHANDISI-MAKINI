@@ -45,21 +45,21 @@ Each part fits in roughly one working session. Tick items off as they are done, 
 next session can pick up from here.
 
 ### Part 1 — Setup and look
-- [ ] Create the Expo app in `mobile/`
-- [ ] Theme: colours, fonts, spacing from the design system
-- [ ] Data types, money and date formatting, summary maths with tests
-- [ ] Local storage: save, load, list and delete project files
+- [x] Create the Expo app in `mobile/`
+- [x] Theme: colours, fonts, spacing from the design system
+- [x] Data types, money and date formatting, summary maths with tests
+- [x] Local storage: save, load, list and delete project files
 
 ### Part 2 — Projects, stages and money
-- [ ] Projects screen: list with each project's summary, add a project
-- [ ] Project screen: summary card, list of stages, add / rename / delete a stage
-- [ ] Stage screen: summary, money in and out list, add / edit / delete an entry
-- [ ] Empty states and confirm-before-delete
+- [x] Projects screen: list with each project's summary, add a project
+- [x] Project screen: summary card, list of stages, add / rename / delete a stage
+- [x] Stage screen: summary, money in and out list, add / edit / delete an entry
+- [x] Empty states and confirm-before-delete
 
 ### Part 3 — Share a project
-- [ ] Export a project as a `.mmproject` file through the phone's share sheet
-- [ ] Import a file, check it's valid, ask before replacing an existing copy
-- [ ] Tests for export and import
+- [x] Export a project as a `.mmproject` file through the phone's share sheet
+- [x] Import a file, check it's valid, ask before replacing an existing copy
+- [x] Tests for export and import
 
 ### Part 4 — Backup
 - [ ] Back up all projects to one file on the phone, on demand and daily
@@ -71,7 +71,15 @@ next session can pick up from here.
 - [ ] Build an Android install file (APK) with EAS
 - [ ] Your feedback round
 
-## How to run it (once Part 1 is done)
+## Progress notes
+
+- 17 Dec 2026: Parts 1–3 built. Checked in a phone-sized web preview: adding projects, stages and
+  records, the totals, overspend warning, sharing a file, deleting and importing it back, replacing
+  an existing copy, and rejecting a wrong file. Not yet checked on a real phone: saving files to the
+  phone's storage and the share sheet (these use phone-only code). Do that first in Part 5.
+- Next: Part 4 (backup).
+
+## How to run it
 
 ```
 cd mobile
@@ -80,3 +88,5 @@ npx expo start
 ```
 
 Scan the QR code with the Expo Go app on your phone.
+
+Checks: `npm test` (money maths and project files), `npm run typecheck`, `npx eslint .`
