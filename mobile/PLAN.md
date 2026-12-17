@@ -71,6 +71,47 @@ next session can pick up from here.
 - [ ] Build an Android install file (APK) with EAS (settings ready in eas.json; steps in PHONE.md)
 - [ ] Your feedback round
 
+### Part 6 — Subcontractor agreements
+What you agree with each subcontractor for a stage, what you have paid them, and what you still owe.
+
+How it works:
+- On a stage, add an **agreement**: subcontractor name (and phone, optional), the work
+  (e.g. "Ground floor masonry"), the agreed amount, the date agreed, and a note. A stage can
+  have several agreements (mason, steel fixer, plumber...).
+- Paying a subcontractor is a normal **money out** record that you link to their agreement
+  ("Record payment" on the agreement fills this in). So a payment is entered once: it counts
+  in the stage's spent money and in that agreement's paid amount.
+- Each agreement shows **agreed, paid and balance** (balance = agreed − paid), with a warning
+  if paid goes above agreed.
+- The stage and project summaries add **owed to subcontractors** (the sum of all balances) and
+  **left after paying what's owed** (left − owed), which warns when the money received won't
+  cover what you've agreed to pay.
+- A **Subcontractors** list on the project groups agreements by person, so one mason working on
+  three stages shows their total agreed, paid and balance.
+
+Data model changes (old project files still open; they just have no agreements):
+```
+Stage     { ..., agreements: Agreement[] }
+Agreement { id, subcontractor, phone?, work, amount, date, note }
+Entry     { ..., agreementId? }   // only on "out" entries
+```
+
+Rules:
+- Changing the agreed amount (extra work agreed later) edits the agreement and is noted in its note.
+- Deleting an agreement that has payments asks first; the payments stay as plain money out.
+- Moving a payment to another agreement, or unlinking it, is done by editing the payment.
+
+Steps:
+- [ ] Model: agreements on stages, `agreementId` on entries, agreement / stage / project
+      "owed" maths, file format version bump with old files still importing; tests
+- [ ] Stage screen: Subcontractors section with each agreement's agreed / paid / balance;
+      add, edit and delete an agreement
+- [ ] Agreement screen: its payments, balance, and "Record payment"
+- [ ] Money out form: optional "Pay against agreement" picker
+- [ ] Summaries: "Owed to subcontractors" and "Left after what's owed" on stage and project
+- [ ] Project Subcontractors list grouped by person
+- [ ] Check in the phone-sized web preview, then on the phone
+
 ## Progress notes
 
 - 17 Dec 2026: Parts 1–3 built. Checked in a phone-sized web preview: adding projects, stages and
@@ -82,7 +123,8 @@ next session can pick up from here.
   plus "Back up now", sharing a backup to Google Drive, and restoring from a backup on the phone or
   a file. Restoring brings back the projects in the backup and never deletes others. Checked in the
   web preview; phone file storage still to be checked on a real phone.
-- Next: Part 5. Follow PHONE.md on the Windows computer.
+- 17 Dec 2026: Part 6 (subcontractor agreements) planned.
+- Next: Part 5 (try it on the phone) and Part 6 can go in either order.
 
 ## How to run it
 
